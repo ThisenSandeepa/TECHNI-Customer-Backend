@@ -1,40 +1,27 @@
-const customers = [];
+const Customer = require('../models/Customer');
 
-const listCustomers = (req, res) => {
-  res.json({
-    success: true,
-    count: customers.length,
-    data: customers,
-  });
-};
+exports.createProfile = async (req, res, next) => {
+  try {
+    const customer = new Customer(req.body);
 
-const createCustomer = (req, res) => {
-  const { name, phone } = req.body;
+    await customer.save();
 
-  if (!name || !phone) {
-    return res.status(400).json({
-      success: false,
-      message: 'name and phone are required',
-    });
+    res.status(201).json(customer);
+  } catch (error) {
+    next(error);
   }
-
-  const customer = {
-    id: customers.length + 1,
-    name,
-    phone,
-    createdAt: new Date().toISOString(),
-  };
-
-  customers.push(customer);
-
-  return res.status(201).json({
-    success: true,
-    message: 'Customer created',
-    data: customer,
-  });
 };
 
-module.exports = {
-  listCustomers,
-  createCustomer,
+exports.getProfile = async (req, res, next) => {
+  try {
+    const customer = await Customer.findById(req.params.id);
+
+    if (!customer) {
+      return res.status(404).json({ message: 'Customer not found' });
+    }
+
+    res.json(customer);
+  } catch (error) {
+    next(error);
+  }
 };
