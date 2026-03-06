@@ -1,40 +1,30 @@
 const express = require('express');
 const cors = require('cors');
-const helmet = require('helmet');
+const mongoose = require('mongoose');
+
+mongoose.set('bufferCommands', false);
 
 const routes = require('./routes');
-const { errorHandler } = require('./middleware/errorHandler');
+const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
-app.use(helmet());
-app.use(
-  cors({
-    origin: process.env.ALLOWED_ORIGINS?.split(',') || '*',
-    credentials: true,
-  }),
-);
+app.use(cors());
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
-app.get(['/health', '/api/health'], (req, res) => {
-  res.json({
-    success: true,
-    service: 'techni-customer-backend',
-    environment: process.env.NODE_ENV || 'development',
-    timestamp: new Date().toISOString(),
-  });
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', service: 'techni-customer-backend' });
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', service: 'techni-customer-backend' });
+});
+
+app.get('/api', (req, res) => {
+  res.json({ message: 'TECHNI Customer Backend API' });
 });
 
 app.use('/api', routes);
-
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: 'Route not found',
-    path: req.path,
-  });
-});
 
 app.use(errorHandler);
 
