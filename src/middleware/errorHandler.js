@@ -1,4 +1,4 @@
-const errorHandler = (err, req, res, next) => {
+module.exports = (err, req, res, _next) => {
   console.error(err);
 
   res.status(err.statusCode || 500).json({
@@ -6,5 +6,3 @@ const errorHandler = (err, req, res, next) => {
     message: err.message || 'Internal server error',
   });
 };
-
-module.exports = { errorHandler };
