@@ -1,8 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-const mongoose = require('mongoose');
-
-mongoose.set('bufferCommands', false);
 
 const routes = require('./routes');
 const errorHandler = require('./middleware/errorHandler');
